@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.oa.mapper.OaEmployeeProfileMapper">
+
+    <resultMap type="OaEmployeeProfile" id="OaEmployeeProfileResult">
+        <result property="profileId"       column="profile_id"       />
+        <result property="userId"          column="user_id"          />
+        <result property="jobNo"           column="job_no"           />
+        <result property="hireDate"        column="hire_date"        />
+        <result property="employmentType"  column="employment_type"  />
+        <result property="positionName"    column="position_name"    />
+    </resultMap>
+
+    <sql id="selectProfileVo">
+        select profile_id, user_id, job_no, hire_date, employment_type, position_name from oa_employee_profile
+    </sql>
+
+    <select id="selectProfileByUserId" parameterType="Long" resultMap="OaEmployeeProfileResult">
+        <include refid="selectProfileVo"/>
+        where user_id = #{userId}
+    </select>
+
+    <select id="selectProfileByJobNo" parameterType="String" resultMap="OaEmployeeProfileResult">
+        <include refid="selectProfileVo"/>
+        where job_no = #{jobNo}
+    </select>
+
+    <select id="selectProfileByUserIds" resultMap="OaEmployeeProfileResult">
+        <include refid="selectProfileVo"/>
+        where user_id in
+        <foreach collection="list" item="userId" open="(" separator="," close=")">
+            #{userId}
+        </foreach>
+    </select>
+
+    <insert id="insertProfile" parameterType="OaEmployeeProfile" useGeneratedKeys="true" keyProperty="profileId">
+        insert into oa_employee_profile
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="jobNo != null">job_no,</if>
+            <if test="hireDate != null">hire_date,</if>
+            <if test="employmentType != null">employment_type,</if>
+            <if test="positionName != null">position_name,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="jobNo != null">#{jobNo},</if>
+            <if test="hireDate != null">#{hireDate},</if>
+            <if test="employmentType != null">#{employmentType},</if>
+            <if test="positionName != null">#{positionName},</if>
+        </trim>
+    </insert>
+
+    <update id="updateProfile" parameterType="OaEmployeeProfile">
+        update oa_employee_profile
+        <set>
+            <if test="jobNo != null">job_no = #{jobNo},</if>
+            <if test="hireDate != null">hire_date = #{hireDate},</if>
+            <if test="employmentType != null">employment_type = #{employmentType},</if>
+            <if test="positionName != null">position_name = #{positionName},</if>
+        </set>
+        where user_id = #{userId}
+    </update>
+
+    <delete id="deleteProfileByUserIds" parameterType="Long">
+        delete from oa_employee_profile where user_id in
+        <foreach collection="array" item="userId" open="(" separator="," close=")">
+            #{userId}
+        </foreach>
+    </delete>
+
+</mapper>

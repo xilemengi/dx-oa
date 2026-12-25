@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.oa.mapper.OaFeedbackMapper">
+
+    <resultMap type="OaFeedback" id="OaFeedbackResult">
+        <result property="feedbackId"    column="feedback_id"    />
+        <result property="userId"        column="user_id"        />
+        <result property="category"      column="category"       />
+        <result property="title"         column="title"          />
+        <result property="content"       column="content"        />
+        <result property="images"        column="images"         />
+        <result property="status"        column="status"         />
+        <result property="replyContent"  column="reply_content"  />
+        <result property="replyBy"       column="reply_by"       />
+        <result property="replyTime"     column="reply_time"     />
+        <result property="createTime"    column="create_time"    />
+        <result property="nickName"      column="nick_name"      />
+        <result property="userName"      column="user_name"      />
+        <result property="deptName"      column="dept_name"      />
+        <result property="phonenumber"   column="phonenumber"    />
+    </resultMap>
+
+    <sql id="selectFeedbackVo">
+        select f.feedback_id, f.user_id, f.category, f.title, f.content, f.images, f.status, f.reply_content,
+               f.reply_by, f.reply_time, f.create_time,
+               u.nick_name, u.user_name, u.phonenumber, d.dept_name
+        from oa_feedback f
+        left join sys_user u on f.user_id = u.user_id
+        left join sys_dept d on u.dept_id = d.dept_id
+    </sql>
+
+    <select id="selectFeedbackById" parameterType="Long" resultMap="OaFeedbackResult">
+        <include refid="selectFeedbackVo"/>
+        where f.feedback_id = #{feedbackId}
+    </select>
+
+    <select id="selectFeedbackList" parameterType="OaFeedback" resultMap="OaFeedbackResult">
+        <include refid="selectFeedbackVo"/>
+        <where>
+            <if test="category != null and category != ''">
+                AND f.category = #{category}
+            </if>
+            <if test="status != null and status != ''">
+                AND f.status = #{status}
+            </if>
+            <if test="nickName != null and nickName != ''">
+                AND u.nick_name like concat('%', #{nickName}, '%')
+            </if>
+            <if test="title != null and title != ''">
+                AND f.title like concat('%', #{title}, '%')
+            </if>
+        </where>
+        order by field(f.status, '0', '1', '2'), f.create_time desc
+    </select>
+
+    <select id="selectFeedbackListByUser" parameterType="Long" resultMap="OaFeedbackResult">
+        <include refid="selectFeedbackVo"/>
+        where f.user_id = #{userId}
+        order by f.create_time desc
+    </select>
+
+    <select id="countPending" resultType="int">
+        select count(*) from oa_feedback where status = '0'
+    </select>
+
+    <insert id="insertFeedback" parameterType="OaFeedback" useGeneratedKeys="true" keyProperty="feedbackId">
+        insert into oa_feedback
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="category != null">category,</if>
+            <if test="title != null">title,</if>
+            <if test="content != null">content,</if>
+            <if test="images != null">images,</if>
+            <if test="status != null">status,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="category != null">#{category},</if>
+            <if test="title != null">#{title},</if>
+            <if test="content != null">#{content},</if>
+            <if test="images != null">#{images},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateFeedback" parameterType="OaFeedback">
+        update oa_feedback
+        <set>
+            <if test="category != null">category = #{category},</if>
+            <if test="title != null">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="images != null">images = #{images},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="replyContent != null">reply_content = #{replyContent},</if>
+            <if test="replyBy != null">reply_by = #{replyBy},</if>
+            <if test="replyTime != null">reply_time = #{replyTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+        </set>
+        where feedback_id = #{feedbackId}
+    </update>
+
+    <delete id="deleteFeedbackByIds" parameterType="Long">
+        delete from oa_feedback where feedback_id in
+        <foreach collection="array" item="feedbackId" open="(" separator="," close=")">
+            #{feedbackId}
+        </foreach>
+    </delete>
+
+</mapper>

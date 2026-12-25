@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.oa.mapper.OaAttendanceRecordMapper">
+
+    <resultMap type="OaAttendanceRecord" id="OaAttendanceRecordResult">
+        <result property="recordId"          column="record_id"          />
+        <result property="userId"            column="user_id"            />
+        <result property="workDate"          column="work_date"          />
+        <result property="clockIn"           column="clock_in"           />
+        <result property="clockInIp"         column="clock_in_ip"        />
+        <result property="clockInLocation"   column="clock_in_location"  />
+        <result property="clockOut"          column="clock_out"          />
+        <result property="clockOutIp"        column="clock_out_ip"       />
+        <result property="clockOutLocation"  column="clock_out_location" />
+        <result property="status"            column="status"             />
+        <result property="remark"            column="remark"             />
+        <result property="createBy"          column="create_by"          />
+        <result property="createTime"        column="create_time"        />
+        <result property="updateBy"          column="update_by"          />
+        <result property="updateTime"        column="update_time"        />
+        <result property="userName"          column="user_name"          />
+        <result property="nickName"          column="nick_name"          />
+        <result property="deptName"          column="dept_name"          />
+    </resultMap>
+
+    <sql id="selectRecordVo">
+        select r.record_id, r.user_id, r.work_date, r.clock_in, r.clock_in_ip, r.clock_in_location,
+               r.clock_out, r.clock_out_ip, r.clock_out_location, r.status, r.remark,
+               r.create_by, r.create_time, r.update_by, r.update_time,
+               u.user_name, u.nick_name, d.dept_name
+        from oa_attendance_record r
+        left join sys_user u on r.user_id = u.user_id
+        left join sys_dept d on u.dept_id = d.dept_id
+    </sql>
+
+    <select id="selectRecordById" parameterType="Long" resultMap="OaAttendanceRecordResult">
+        <include refid="selectRecordVo"/>
+        where r.record_id = #{recordId}
+    </select>
+
+    <select id="selectRecordByUserAndDate" resultMap="OaAttendanceRecordResult">
+        select record_id, user_id, work_date, clock_in, clock_in_ip, clock_in_location, clock_out, clock_out_ip,
+               clock_out_location, status, remark, create_by, create_time, update_by, update_time
+        from oa_attendance_record
+        where user_id = #{userId} and work_date = #{workDate}
+    </select>
+
+    <select id="selectRecordList" parameterType="OaAttendanceRecord" resultMap="OaAttendanceRecordResult">
+        <include refid="selectRecordVo"/>
+        <where>
+            <if test="userName != null and userName != ''">
+                AND u.user_name like concat('%', #{userName}, '%')
+            </if>
+            <if test="nickName != null and nickName != ''">
+                AND u.nick_name like concat('%', #{nickName}, '%')
+            </if>
+            <if test="deptId != null and deptId != 0">
+                AND (u.dept_id = #{deptId} OR u.dept_id IN (SELECT dept_id FROM sys_dept WHERE find_in_set(#{deptId}, ancestors)))
+            </if>
+            <if test="status != null and status != ''">
+                AND r.status = #{status}
+            </if>
+            <if test="beginDate != null">
+                AND r.work_date &gt;= #{beginDate}
+            </if>
+            <if test="endDate != null">
+                AND r.work_date &lt;= #{endDate}
+            </if>
+        </where>
+        order by r.work_date desc, r.user_id asc
+    </select>
+
+    <select id="selectRecordListByUser" resultMap="OaAttendanceRecordResult">
+        <include refid="selectRecordVo"/>
+        where r.user_id = #{userId} and date_format(r.work_date, '%Y-%m') = #{workMonth}
+        order by r.work_date asc
+    </select>
+
+    <select id="selectMonthStats" resultType="java.util.HashMap">
+        select status as `status`, count(*) as `num`
+        from oa_attendance_record
+        where user_id = #{userId} and date_format(work_date, '%Y-%m') = #{workMonth}
+        group by status
+    </select>
+
+    <insert id="insertRecord" parameterType="OaAttendanceRecord" useGeneratedKeys="true" keyProperty="recordId">
+        insert into oa_attendance_record
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="workDate != null">work_date,</if>
+            <if test="clockIn != null">clock_in,</if>
+            <if test="clockInIp != null">clock_in_ip,</if>
+            <if test="clockInLocation != null">clock_in_location,</if>
+            <if test="clockOut != null">clock_out,</if>
+            <if test="clockOutIp != null">clock_out_ip,</if>
+            <if test="clockOutLocation != null">clock_out_location,</if>
+            <if test="status != null">status,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="workDate != null">#{workDate},</if>
+            <if test="clockIn != null">#{clockIn},</if>
+            <if test="clockInIp != null">#{clockInIp},</if>
+            <if test="clockInLocation != null">#{clockInLocation},</if>
+            <if test="clockOut != null">#{clockOut},</if>
+            <if test="clockOutIp != null">#{clockOutIp},</if>
+            <if test="clockOutLocation != null">#{clockOutLocation},</if>
+            <if test="status != null">#{status},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateRecord" parameterType="OaAttendanceRecord">
+        update oa_attendance_record
+        <set>
+            <if test="workDate != null">work_date = #{workDate},</if>
+            <if test="clockIn != null">clock_in = #{clockIn},</if>
+            <if test="clockInIp != null">clock_in_ip = #{clockInIp},</if>
+            <if test="clockInLocation != null">clock_in_location = #{clockInLocation},</if>
+            <if test="clockOut != null">clock_out = #{clockOut},</if>
+            <if test="clockOutIp != null">clock_out_ip = #{clockOutIp},</if>
+            <if test="clockOutLocation != null">clock_out_location = #{clockOutLocation},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        where record_id = #{recordId}
+    </update>
+
+    <delete id="deleteRecordByIds" parameterType="Long">
+        delete from oa_attendance_record where record_id in
+        <foreach collection="array" item="recordId" open="(" separator="," close=")">
+            #{recordId}
+        </foreach>
+    </delete>
+
+</mapper>

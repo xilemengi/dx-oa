@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.oa.mapper.OaDocumentReadMapper">
+
+    <resultMap type="OaDocumentRead" id="OaDocumentReadResult">
+        <result property="readId"      column="read_id"      />
+        <result property="documentId"  column="document_id"  />
+        <result property="userId"      column="user_id"      />
+        <result property="readTime"    column="read_time"    />
+        <result property="userName"    column="user_name"    />
+        <result property="nickName"    column="nick_name"    />
+        <result property="deptName"    column="dept_name"    />
+    </resultMap>
+
+    <select id="selectReadRecord" resultMap="OaDocumentReadResult">
+        select read_id, document_id, user_id, read_time from oa_document_read
+        where document_id = #{documentId} and user_id = #{userId} limit 1
+    </select>
+
+    <select id="selectReadUserList" resultMap="OaDocumentReadResult">
+        select r.read_id, r.document_id, r.user_id, r.read_time, u.user_name, u.nick_name, d.dept_name
+        from oa_document_read r
+        left join sys_user u on r.user_id = u.user_id
+        left join sys_dept d on u.dept_id = d.dept_id
+        where r.document_id = #{documentId}
+        <if test="nickName != null and nickName != ''">
+            AND u.nick_name like concat('%', #{nickName}, '%')
+        </if>
+        order by r.read_time desc
+    </select>
+
+    <insert id="insertRead" parameterType="OaDocumentRead" useGeneratedKeys="true" keyProperty="readId">
+        insert ignore into oa_document_read (document_id, user_id, read_time)
+        values (#{documentId}, #{userId}, #{readTime})
+    </insert>
+
+    <select id="countReadByDocument" parameterType="Long" resultType="int">
+        select count(*) from oa_document_read where document_id = #{documentId}
+    </select>
+
+</mapper>

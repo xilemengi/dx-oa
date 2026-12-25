@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.oa.mapper.OaLeaveRequestMapper">
+
+    <resultMap type="OaLeaveRequest" id="OaLeaveRequestResult">
+        <result property="leaveId"         column="leave_id"         />
+        <result property="userId"          column="user_id"          />
+        <result property="leaveType"       column="leave_type"       />
+        <result property="startTime"       column="start_time"       />
+        <result property="endTime"         column="end_time"         />
+        <result property="duration"        column="duration"         />
+        <result property="reason"          column="reason"           />
+        <result property="attachment"      column="attachment"       />
+        <result property="status"          column="status"           />
+        <result property="approverId"      column="approver_id"      />
+        <result property="approveTime"     column="approve_time"     />
+        <result property="approveComment"  column="approve_comment"  />
+        <result property="createBy"        column="create_by"        />
+        <result property="createTime"      column="create_time"      />
+        <result property="remark"          column="remark"           />
+        <result property="nickName"        column="nick_name"        />
+        <result property="userName"        column="user_name"        />
+        <result property="deptName"        column="dept_name"        />
+        <result property="approverName"    column="approver_name"    />
+    </resultMap>
+
+    <sql id="selectLeaveVo">
+        select l.leave_id, l.user_id, l.leave_type, l.start_time, l.end_time, l.duration, l.reason, l.attachment,
+               l.status, l.approver_id, l.approve_time, l.approve_comment, l.create_by, l.create_time, l.remark,
+               u.nick_name, u.user_name, d.dept_name, a.nick_name as approver_name
+        from oa_leave_request l
+        left join sys_user u on l.user_id = u.user_id
+        left join sys_dept d on u.dept_id = d.dept_id
+        left join sys_user a on l.approver_id = a.user_id
+    </sql>
+
+    <select id="selectLeaveById" parameterType="Long" resultMap="OaLeaveRequestResult">
+        <include refid="selectLeaveVo"/>
+        where l.leave_id = #{leaveId}
+    </select>
+
+    <select id="selectLeaveList" parameterType="OaLeaveRequest" resultMap="OaLeaveRequestResult">
+        <include refid="selectLeaveVo"/>
+        <where>
+            <if test="leaveType != null and leaveType != ''">
+                AND l.leave_type = #{leaveType}
+            </if>
+            <if test="status != null and status != ''">
+                AND l.status = #{status}
+            </if>
+            <if test="userName != null and userName != ''">
+                AND u.user_name like concat('%', #{userName}, '%')
+            </if>
+            <if test="nickName != null and nickName != ''">
+                AND u.nick_name like concat('%', #{nickName}, '%')
+            </if>
+            <if test="deptId != null and deptId != 0">
+                AND (u.dept_id = #{deptId} OR u.dept_id IN (SELECT dept_id FROM sys_dept WHERE find_in_set(#{deptId}, ancestors)))
+            </if>
+        </where>
+        order by field(l.status, '0', '1', '2', '3'), l.create_time desc
+    </select>
+
+    <select id="selectLeaveListByUser" resultMap="OaLeaveRequestResult">
+        <include refid="selectLeaveVo"/>
+        where l.user_id = #{userId}
+        <if test="leaveMonth != null and leaveMonth != ''">
+            AND date_format(l.start_time, '%Y-%m') = #{leaveMonth}
+        </if>
+        <if test="status != null and status != ''">
+            AND l.status = #{status}
+        </if>
+        order by l.create_time desc
+    </select>
+
+    <select id="countOverlapping" resultType="int">
+        select count(*) from oa_leave_request
+        where user_id = #{userId} and status in ('0', '1')
+        and start_time &lt; #{endTime} and end_time &gt; #{startTime}
+        <if test="excludeId != null">
+            AND leave_id != #{excludeId}
+        </if>
+    </select>
+
+    <select id="countPending" resultType="int">
+        select count(*) from oa_leave_request where status = '0'
+    </select>
+
+    <insert id="insertLeave" parameterType="OaLeaveRequest" useGeneratedKeys="true" keyProperty="leaveId">
+        insert into oa_leave_request
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="leaveType != null">leave_type,</if>
+            <if test="startTime != null">start_time,</if>
+            <if test="endTime != null">end_time,</if>
+            <if test="duration != null">duration,</if>
+            <if test="reason != null">reason,</if>
+            <if test="attachment != null">attachment,</if>
+            <if test="status != null">status,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="leaveType != null">#{leaveType},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="duration != null">#{duration},</if>
+            <if test="reason != null">#{reason},</if>
+            <if test="attachment != null">#{attachment},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateLeave" parameterType="OaLeaveRequest">
+        update oa_leave_request
+        <set>
+            <if test="leaveType != null">leave_type = #{leaveType},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="duration != null">duration = #{duration},</if>
+            <if test="reason != null">reason = #{reason},</if>
+            <if test="attachment != null">attachment = #{attachment},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="approverId != null">approver_id = #{approverId},</if>
+            <if test="approveTime != null">approve_time = #{approveTime},</if>
+            <if test="approveComment != null">approve_comment = #{approveComment},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </set>
+        where leave_id = #{leaveId}
+    </update>
+
+    <delete id="deleteLeaveByIds" parameterType="Long">
+        delete from oa_leave_request where leave_id in
+        <foreach collection="array" item="leaveId" open="(" separator="," close=")">
+            #{leaveId}
+        </foreach>
+    </delete>
+
+</mapper>

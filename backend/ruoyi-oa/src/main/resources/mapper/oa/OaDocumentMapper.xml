@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.oa.mapper.OaDocumentMapper">
+
+    <resultMap type="OaDocument" id="OaDocumentResult">
+        <result property="documentId"      column="document_id"      />
+        <result property="title"           column="title"            />
+        <result property="docType"         column="doc_type"         />
+        <result property="content"         column="content"          />
+        <result property="fileUrl"         column="file_url"         />
+        <result property="fileName"        column="file_name"        />
+        <result property="fileSize"        column="file_size"        />
+        <result property="scope"           column="scope"            />
+        <result property="deptIds"         column="dept_ids"         />
+        <result property="status"          column="status"           />
+        <result property="publishTime"     column="publish_time"     />
+        <result property="publishBy"       column="publish_by"       />
+        <result property="downloadCount"   column="download_count"   />
+        <result property="remark"          column="remark"           />
+        <result property="createBy"        column="create_by"        />
+        <result property="createTime"      column="create_time"      />
+        <result property="readCount"       column="read_count"       />
+        <result property="publishNickName" column="publish_nick_name" />
+    </resultMap>
+
+    <sql id="selectDocumentVo">
+        select o.document_id, o.title, o.doc_type, cast(o.content as char) as content, o.file_url, o.file_name, o.file_size,
+               o.scope, o.dept_ids, o.status, o.publish_time, o.publish_by, o.download_count, o.remark, o.create_by, o.create_time,
+               (select count(*) from oa_document_read r where r.document_id = o.document_id) as read_count,
+               u.nick_name as publish_nick_name
+        from oa_document o
+        left join sys_user u on o.publish_by = u.user_name
+    </sql>
+
+    <select id="selectDocumentById" parameterType="Long" resultMap="OaDocumentResult">
+        <include refid="selectDocumentVo"/>
+        where o.document_id = #{documentId}
+    </select>
+
+    <select id="selectDocumentList" parameterType="OaDocument" resultMap="OaDocumentResult">
+        <include refid="selectDocumentVo"/>
+        <where>
+            <if test="title != null and title != ''">
+                AND o.title like concat('%', #{title}, '%')
+            </if>
+            <if test="docType != null and docType != ''">
+                AND o.doc_type = #{docType}
+            </if>
+            <if test="status != null and status != ''">
+                AND o.status = #{status}
+            </if>
+        </where>
+        order by o.status asc, o.publish_time desc, o.create_time desc
+    </select>
+
+    <select id="selectVisibleDocumentList" resultMap="OaDocumentResult">
+        <include refid="selectDocumentVo"/>
+        where o.status = '1'
+        and (o.scope = '0' or (o.scope = '1' and find_in_set(#{deptId}, o.dept_ids)))
+        <if test="docType != null and docType != ''">
+            AND o.doc_type = #{docType}
+        </if>
+        order by o.publish_time desc
+    </select>
+
+    <select id="countUnread" resultType="int">
+        select count(*) from oa_document o
+        where o.status = '1'
+        and (o.scope = '0' or (o.scope = '1' and find_in_set(#{deptId}, o.dept_ids)))
+        and not exists (select 1 from oa_document_read r where r.document_id = o.document_id and r.user_id = #{userId})
+    </select>
+
+    <insert id="insertDocument" parameterType="OaDocument" useGeneratedKeys="true" keyProperty="documentId">
+        insert into oa_document
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="title != null">title,</if>
+            <if test="docType != null">doc_type,</if>
+            <if test="content != null">content,</if>
+            <if test="fileUrl != null">file_url,</if>
+            <if test="fileName != null">file_name,</if>
+            <if test="fileSize != null">file_size,</if>
+            <if test="scope != null">scope,</if>
+            <if test="deptIds != null">dept_ids,</if>
+            <if test="status != null">status,</if>
+            <if test="publishTime != null">publish_time,</if>
+            <if test="publishBy != null">publish_by,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="title != null">#{title},</if>
+            <if test="docType != null">#{docType},</if>
+            <if test="content != null">#{content},</if>
+            <if test="fileUrl != null">#{fileUrl},</if>
+            <if test="fileName != null">#{fileName},</if>
+            <if test="fileSize != null">#{fileSize},</if>
+            <if test="scope != null">#{scope},</if>
+            <if test="deptIds != null">#{deptIds},</if>
+            <if test="status != null">#{status},</if>
+            <if test="publishTime != null">#{publishTime},</if>
+            <if test="publishBy != null">#{publishBy},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateDocument" parameterType="OaDocument">
+        update oa_document
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="docType != null">doc_type = #{docType},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="fileUrl != null">file_url = #{fileUrl},</if>
+            <if test="fileName != null">file_name = #{fileName},</if>
+            <if test="fileSize != null">file_size = #{fileSize},</if>
+            <if test="scope != null">scope = #{scope},</if>
+            <if test="deptIds != null">dept_ids = #{deptIds},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="publishTime != null">publish_time = #{publishTime},</if>
+            <if test="publishBy != null">publish_by = #{publishBy},</if>
+            <if test="downloadCount != null">download_count = #{downloadCount},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+        </set>
+        where document_id = #{documentId}
+    </update>
+
+    <delete id="deleteDocumentByIds" parameterType="Long">
+        delete from oa_document where document_id in
+        <foreach collection="array" item="documentId" open="(" separator="," close=")">
+            #{documentId}
+        </foreach>
+    </delete>
+
+</mapper>
