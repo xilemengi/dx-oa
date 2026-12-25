@@ -58,17 +58,21 @@ onMounted(() => {
 <style scoped>
 .doc-card {
   background: #fff;
-  margin: 12px 16px;
-  border-radius: 12px;
-  padding: 18px;
+  margin: 14px 16px;
+  border-radius: var(--oa-radius);
+  box-shadow: var(--oa-shadow);
+  padding: 20px 18px;
 }
 .doc-title {
-  font-size: 18px;
-  margin: 0 0 6px;
+  font-size: 19px;
+  font-weight: 700;
+  color: #262d3d;
+  margin: 0 0 8px;
+  line-height: 1.5;
 }
 .doc-content {
-  font-size: 15px;
-  line-height: 1.8;
-  color: #333;
+  font-size: 15.5px;
+  line-height: 1.9;
+  color: #3a4356;
 }
 </style>

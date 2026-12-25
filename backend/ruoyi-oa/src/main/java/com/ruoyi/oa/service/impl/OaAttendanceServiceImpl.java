@@ -65,6 +65,7 @@ public class OaAttendanceServiceImpl implements IOaAttendanceService
             record.setClockInLocation(location);
             record.setStatus(late ? ST_LATE : ST_NORMAL);
             record.setCreateBy(String.valueOf(userId));
+            record.setCreateTime(now);
             recordMapper.insertRecord(record);
         }
         else

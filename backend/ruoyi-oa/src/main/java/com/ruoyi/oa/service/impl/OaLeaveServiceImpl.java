@@ -62,6 +62,7 @@ public class OaLeaveServiceImpl implements IOaLeaveService
         }
         leave.setDuration(computeDuration(leave.getStartTime(), leave.getEndTime()));
         leave.setStatus("0");
+        leave.setCreateTime(DateUtils.getNowDate());
         return leaveMapper.insertLeave(leave);
     }
 

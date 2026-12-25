@@ -1,32 +1,28 @@
 <template>
   <div class="page">
-    <van-nav-bar title="考勤打卡" />
-
-    <div class="punch-panel">
+    <div class="panel">
+      <div class="panel-deco"></div>
       <div class="now-time">{{ nowTime }}</div>
       <div class="now-date">{{ nowDate }} · {{ weekday }}</div>
-      <van-button
-        round
-        type="primary"
-        size="large"
-        class="punch-btn"
-        :loading="punching"
-        loading-text="打卡中"
-        @click="onPunch"
-      >{{ todayRecord && !todayRecord.clockOut ? '打 下 班 卡' : '打 上 班 卡' }}</van-button>
-      <div class="rule-line muted" v-if="rule">
+
+      <button class="punch-circle" :disabled="punching" @click="onPunch">
+        <span class="pc-main">{{ punching ? '打卡中' : (todayRecord && !todayRecord.clockOut ? '打下班卡' : '打上班卡') }}</span>
+        <span class="pc-sub">{{ !todayRecord || !todayRecord.clockIn ? '今日未打卡' : (todayRecord.clockOut ? '今日已完成' : '已打上班卡') }}</span>
+      </button>
+
+      <div class="day-result" v-if="todayRecord">
+        <span class="chip">上班 {{ todayRecord.clockIn ? todayRecord.clockIn.slice(11, 16) : '--:--' }}</span>
+        <span class="chip">下班 {{ todayRecord.clockOut ? todayRecord.clockOut.slice(11, 16) : '--:--' }}</span>
+        <van-tag :color="st.color" round>{{ st.text }}</van-tag>
+      </div>
+      <div class="rule-line" v-if="rule">
         班次 {{ (rule.workStart || '').slice(0, 5) }} - {{ (rule.workEnd || '').slice(0, 5) }}
         （超过上班时间 {{ rule.lateGraceMinutes }} 分钟记为迟到）
-      </div>
-      <div class="punch-result" v-if="todayRecord">
-        <span>上班 {{ todayRecord.clockIn ? todayRecord.clockIn.slice(11, 16) : '--:--' }}</span>
-        <span style="margin-left: 16px">下班 {{ todayRecord.clockOut ? todayRecord.clockOut.slice(11, 16) : '--:--' }}</span>
-        <van-tag :color="st.color" style="margin-left: 12px">{{ st.text }}</van-tag>
       </div>
     </div>
 
     <!-- 月度统计 -->
-    <div class="stats-row">
+    <div class="stats-card">
       <div class="stat-item"><span class="num ok">{{ stats['0'] || 0 }}</span><span class="lbl">正常</span></div>
       <div class="stat-item"><span class="num bad">{{ stats['1'] || 0 }}</span><span class="lbl">迟到</span></div>
       <div class="stat-item"><span class="num warn">{{ stats['2'] || 0 }}</span><span class="lbl">早退</span></div>
@@ -34,11 +30,11 @@
     </div>
 
     <!-- 月历 -->
-    <div class="calendar-card">
+    <div class="oa-card calendar-card">
       <div class="cal-head">
-        <van-icon name="arrow-left" @click="changeMonth(-1)" />
+        <van-icon name="arrow-left" class="cal-arrow" @click="changeMonth(-1)" />
         <span class="cal-title">{{ ym }}</span>
-        <van-icon name="arrow" @click="changeMonth(1)" />
+        <van-icon name="arrow" class="cal-arrow" @click="changeMonth(1)" />
       </div>
       <div class="cal-grid cal-week">
         <span v-for="w in ['日', '一', '二', '三', '四', '五', '六']" :key="w">{{ w }}</span>
@@ -50,6 +46,11 @@
             <div class="cal-dot" :style="{ background: cell.dot }" v-if="cell.dot"></div>
           </template>
         </div>
+      </div>
+      <div class="legend">
+        <span v-for="(cfg, k) in attendanceStatus" :key="k" class="lg-item">
+          <i :style="{ background: cfg.color }"></i>{{ cfg.text }}
+        </span>
       </div>
     </div>
 
@@ -76,7 +77,7 @@ let timer = null
 const nowTime = computed(() => now.value.toTimeString().slice(0, 8))
 const nowDate = computed(() => formatDay(now.value))
 const weekday = computed(() => '周' + '日一二三四五六'[now.value.getDay()])
-const st = computed(() => attendanceStatus[todayRecord.value && todayRecord.value.status] || { text: '未打卡', color: '#969799' })
+const st = computed(() => attendanceStatus[todayRecord.value && todayRecord.value.status] || { text: '未打卡', color: '#8a90a0' })
 
 /** 月历单元格 */
 const cells = computed(() => {
@@ -169,88 +170,145 @@ onUnmounted(() => clearInterval(timer))
 </script>
 
 <style scoped>
-.punch-panel {
-  background: linear-gradient(180deg, #1f6fff, #3a8bff);
-  border-radius: 0 0 20px 20px;
-  padding: 24px 24px 20px;
+.panel {
+  position: relative;
+  overflow: hidden;
+  background: var(--oa-grad);
+  border-radius: 0 0 28px 28px;
+  padding: 26px 24px 26px;
   text-align: center;
   color: #fff;
 }
+.panel-deco {
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  top: -90px;
+  right: -70px;
+}
 .now-time {
-  font-size: 40px;
-  font-weight: bold;
-  letter-spacing: 2px;
+  font-size: 42px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  position: relative;
 }
 .now-date {
-  opacity: 0.85;
-  margin: 4px 0 20px;
+  opacity: 0.88;
+  margin: 6px 0 20px;
+  position: relative;
 }
-.punch-btn {
-  width: 70%;
-  height: 48px;
+.punch-circle {
+  position: relative;
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  border: 6px solid rgba(255, 255, 255, 0.35);
+  background: #fff;
+  color: var(--oa-brand);
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  box-shadow: 0 12px 28px rgba(9, 45, 120, 0.28);
+  cursor: pointer;
+}
+.punch-circle:active {
+  transform: scale(0.95);
+}
+.punch-circle:disabled {
+  opacity: 0.75;
+}
+.pc-main {
   font-size: 17px;
-  letter-spacing: 2px;
-  border: none;
-  color: #1f6fff;
-  font-weight: bold;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.pc-sub {
+  font-size: 10px;
+  color: var(--oa-gray);
+}
+.day-result {
+  margin-top: 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+}
+.chip {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  padding: 4px 10px;
+  font-size: 13px;
 }
 .rule-line {
   margin-top: 12px;
   color: rgba(255, 255, 255, 0.85);
+  font-size: 12px;
+  position: relative;
 }
-.punch-result {
-  margin-top: 10px;
-  font-size: 14px;
-}
-.stats-row {
+.stats-card {
   display: flex;
-  margin: 12px 16px;
+  margin: 14px 16px 0;
   background: #fff;
-  border-radius: 12px;
-  padding: 14px 0;
+  border-radius: var(--oa-radius);
+  box-shadow: var(--oa-shadow);
+  padding: 15px 0;
 }
 .stat-item {
   flex: 1;
   text-align: center;
 }
 .stat-item .num {
-  font-size: 20px;
-  font-weight: bold;
+  font-size: 22px;
+  font-weight: 700;
   display: block;
+  line-height: 1.3;
 }
 .stat-item .lbl {
   font-size: 12px;
-  color: #999;
+  color: var(--oa-gray);
 }
-.ok { color: #07c160; }
-.bad { color: #ee0a24; }
-.warn { color: #ff976a; }
-.gray { color: #969799; }
+.ok { color: var(--oa-green); }
+.bad { color: var(--oa-red); }
+.warn { color: var(--oa-orange); }
+.gray { color: var(--oa-gray); }
 .calendar-card {
-  margin: 12px 16px;
-  background: #fff;
-  border-radius: 12px;
-  padding: 14px;
+  padding-bottom: 12px;
 }
 .cal-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 12px;
-  font-weight: bold;
+  padding: 0 10px;
+  font-weight: 700;
+}
+.cal-arrow {
+  color: var(--oa-gray);
+  font-size: 15px;
+  cursor: pointer;
+}
+.cal-title {
+  font-size: 16px;
+  color: #262d3d;
 }
 .cal-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   text-align: center;
-  margin-top: 10px;
+  margin-top: 12px;
 }
 .cal-week {
-  color: #999;
+  color: var(--oa-gray);
   font-size: 12px;
 }
 .cal-cell {
   padding: 4px 0;
+  min-height: 42px;
 }
 .cal-day {
   width: 32px;
@@ -259,19 +317,42 @@ onUnmounted(() => clearInterval(timer))
   border-radius: 50%;
   margin: 0 auto;
   font-size: 14px;
+  color: #454c5c;
 }
 .cal-day.today {
-  border: 1px solid #1f6fff;
+  border: 1.5px solid var(--oa-brand);
+  font-weight: 700;
 }
-.cal-day.s-0 { background: #e8f9ef; color: #07c160; font-weight: bold; }
-.cal-day.s-1 { background: #ffECEC; color: #ee0a24; font-weight: bold; }
-.cal-day.s-2 { background: #fff3e8; color: #ff976a; font-weight: bold; }
-.cal-day.s-3 { background: #f2f3f5; color: #969799; }
-.cal-day.s-4 { background: #e8f1ff; color: #1989fa; font-weight: bold; }
+.cal-day.s-0 { background: #e6f8f0; color: var(--oa-green); font-weight: 700; }
+.cal-day.s-1 { background: #ffecec; color: var(--oa-red); font-weight: 700; }
+.cal-day.s-2 { background: #fff1e6; color: var(--oa-orange); font-weight: 700; }
+.cal-day.s-3 { background: #f2f3f7; color: var(--oa-gray); }
+.cal-day.s-4 { background: #e9f0ff; color: var(--oa-brand); font-weight: 700; }
 .cal-dot {
   width: 4px;
   height: 4px;
   border-radius: 50%;
   margin: 2px auto 0;
+}
+.legend {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #f4f5f9;
+}
+.lg-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--oa-gray);
+}
+.lg-item i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
 }
 </style>

@@ -52,7 +52,7 @@
     </van-tabs>
 
     <div class="fab">
-      <van-button round type="primary" icon="plus" @click="$router.push('/leave/apply')">发起请假</van-button>
+      <van-button round type="primary" icon="plus" class="grad" @click="$router.push('/leave/apply')">发起请假</van-button>
     </div>
 
     <!-- 驳回意见 -->
@@ -96,6 +96,8 @@ function loadHome() {
   request({ url: '/mobile/home', method: 'get' }).then(res => {
     canApprove.value = !!res.data.canApprove
     pendingCount.value = res.data.pendingLeaveCount
+    // 仅审批权限用户才拉取待审批列表，避免无权限报错
+    if (canApprove.value) loadApprovals()
   })
 }
 
@@ -119,6 +121,7 @@ function loadApprovals() {
     apprFinished.value = true
     apprLoading.value = false
   }).catch(() => {
+    apprFinished.value = true
     apprLoading.value = false
   })
 }
@@ -165,16 +168,16 @@ function confirmReject() {
 onMounted(() => {
   loadHome()
   loadMine()
-  loadApprovals()
 })
 </script>
 
 <style scoped>
 .card {
   background: #fff;
-  border-radius: 12px;
-  margin: 12px 16px 0;
-  padding: 14px 16px;
+  border-radius: var(--oa-radius);
+  box-shadow: var(--oa-shadow);
+  margin: 14px 16px 0;
+  padding: 15px 16px;
 }
 .card-head {
   display: flex;
@@ -182,37 +185,41 @@ onMounted(() => {
   align-items: center;
 }
 .type {
-  font-weight: bold;
+  font-weight: 700;
+  color: #262d3d;
+  font-size: 15px;
 }
 .name {
-  font-weight: bold;
+  font-weight: 700;
   margin-right: 10px;
+  font-size: 15px;
 }
 .card-body {
-  margin: 8px 0 4px;
+  margin: 9px 0 4px;
   font-size: 14px;
+  color: #3a4356;
 }
 .card-reason {
   font-size: 13px;
-  color: #666;
+  color: #5b6373;
 }
 .card-foot {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 10px;
+  margin-top: 11px;
 }
 .card-approve {
-  border-top: 1px dashed #eee;
-  margin-top: 10px;
-  padding-top: 8px;
+  border-top: 1px dashed #e8eaf1;
+  margin-top: 11px;
+  padding-top: 9px;
   font-size: 13px;
-  color: #666;
+  color: #5b6373;
 }
 .fab {
   position: fixed;
-  right: 16px;
-  bottom: 76px;
+  right: 18px;
+  bottom: calc(80px + env(safe-area-inset-bottom));
   z-index: 10;
 }
 </style>

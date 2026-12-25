@@ -72,7 +72,8 @@ public class MobileController extends BaseController
     @GetMapping("/company")
     public AjaxResult company()
     {
-        return success(configService.selectConfigByKey("oa.company.name"));
+        // 注意用双参重载，避免 String 被当作 msg 而非 data
+        return AjaxResult.success("操作成功", configService.selectConfigByKey("oa.company.name"));
     }
 
     /**

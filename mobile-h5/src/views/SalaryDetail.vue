@@ -56,25 +56,41 @@ onMounted(() => {
 
 <style scoped>
 .head {
-  background: linear-gradient(180deg, #1f6fff, #3a8bff);
+  position: relative;
+  overflow: hidden;
+  background: var(--oa-grad);
   color: #fff;
   text-align: center;
-  padding: 28px 0 24px;
-  border-radius: 0 0 20px 20px;
+  padding: 30px 0 26px;
+  border-radius: 0 0 28px 28px;
+}
+.head::after {
+  content: '';
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  top: -70px;
+  right: -50px;
 }
 .net {
-  font-size: 40px;
-  font-weight: bold;
-  margin: 6px 0;
+  font-size: 42px;
+  font-weight: 700;
+  margin: 8px 0;
+  position: relative;
+  letter-spacing: 1px;
 }
 .muted-light {
   opacity: 0.85;
   font-size: 13px;
+  position: relative;
 }
 .mt12 {
-  margin-top: 12px;
+  margin-top: 14px;
 }
 .sum-row {
-  font-weight: bold;
+  font-weight: 700;
+  color: var(--oa-brand);
 }
 </style>

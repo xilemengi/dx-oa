@@ -93,35 +93,53 @@ onMounted(() => {
 
 <style scoped>
 .profile-card {
-  background: linear-gradient(135deg, #1f6fff, #3a8bff);
-  margin: 12px 16px;
-  border-radius: 14px;
-  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  background: var(--oa-grad);
+  margin: 14px 16px;
+  border-radius: 18px;
+  padding: 22px 20px;
   display: flex;
   align-items: center;
   color: #fff;
+  box-shadow: 0 12px 28px rgba(47, 107, 255, 0.25);
+}
+.profile-card::after {
+  content: '';
+  position: absolute;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  top: -60px;
+  right: -40px;
 }
 .avatar {
-  width: 56px;
-  height: 56px;
+  width: 58px;
+  height: 58px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.25);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
   font-size: 24px;
-  font-weight: bold;
+  font-weight: 700;
   text-align: center;
-  line-height: 56px;
+  line-height: 58px;
   margin-right: 14px;
+  flex: none;
+  position: relative;
 }
 .name {
   font-size: 18px;
-  font-weight: bold;
+  font-weight: 700;
+  position: relative;
 }
 .muted-light {
   opacity: 0.9;
   font-size: 12px;
-  margin-top: 2px;
+  margin-top: 3px;
+  position: relative;
 }
 .mt12 {
-  margin-top: 12px;
+  margin-top: 14px;
 }
 </style>

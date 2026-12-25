@@ -22,7 +22,7 @@
     </van-pull-refresh>
 
     <div class="fab">
-      <van-button round type="primary" icon="plus" @click="$router.push('/feedback/add')">提交反馈</van-button>
+      <van-button round type="primary" icon="plus" class="grad" @click="$router.push('/feedback/add')">提交反馈</van-button>
     </div>
     <TabBar />
   </div>
@@ -61,9 +61,10 @@ onMounted(load)
 <style scoped>
 .card {
   background: #fff;
-  border-radius: 12px;
-  margin: 12px 16px 0;
-  padding: 14px 16px;
+  border-radius: var(--oa-radius);
+  box-shadow: var(--oa-shadow);
+  margin: 14px 16px 0;
+  padding: 15px 16px;
 }
 .card-head {
   display: flex;
@@ -71,46 +72,51 @@ onMounted(load)
   align-items: center;
 }
 .cat {
-  font-weight: bold;
-  color: #1f6fff;
+  font-weight: 700;
+  color: var(--oa-brand);
+  font-size: 14px;
 }
 .title {
-  font-weight: bold;
-  margin-top: 8px;
+  font-weight: 700;
+  margin-top: 9px;
+  color: #262d3d;
+  font-size: 15px;
 }
 .content {
   font-size: 14px;
-  color: #666;
-  margin-top: 4px;
+  color: #5b6373;
+  margin-top: 5px;
 }
 .imgs {
   display: flex;
   gap: 8px;
-  margin-top: 8px;
+  margin-top: 9px;
 }
 .imgs img {
-  width: 72px;
-  height: 72px;
-  border-radius: 8px;
+  width: 74px;
+  height: 74px;
+  border-radius: 10px;
   object-fit: cover;
 }
 .reply {
-  background: #f7f8fa;
-  border-radius: 8px;
+  background: #f3faf6;
+  border-left: 3px solid var(--oa-green);
+  border-radius: 10px;
   padding: 10px 12px;
-  margin-top: 10px;
+  margin-top: 11px;
   font-size: 14px;
+  color: #3a4356;
 }
 .reply-head {
-  color: #07c160;
-  font-weight: bold;
-  margin-bottom: 4px;
+  color: var(--oa-green);
+  font-weight: 700;
+  margin-bottom: 5px;
   font-size: 13px;
 }
 .fab {
   position: fixed;
-  right: 16px;
-  bottom: 76px;
+  right: 18px;
+  bottom: calc(80px + env(safe-area-inset-bottom));
   z-index: 10;
 }
 </style>

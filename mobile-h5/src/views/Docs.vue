@@ -74,6 +74,14 @@ onMounted(() => loadPage(true))
 
 <style scoped>
 .mt12 {
-  margin-top: 12px;
+  margin-top: 14px;
+}
+:deep(.van-cell__title) {
+  font-weight: 600;
+  color: #2a3242;
+  font-size: 14.5px;
+}
+:deep(.van-cell__label) {
+  color: var(--oa-gray);
 }
 </style>

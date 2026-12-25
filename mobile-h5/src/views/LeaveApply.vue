@@ -46,8 +46,8 @@
         />
       </van-cell-group>
       <div class="tip muted" style="padding: 8px 20px">时长按每 8 小时 = 1 天自动折算，提交后由管理员审批</div>
-      <div style="margin: 12px 16px">
-        <van-button round block type="primary" native-type="submit" :loading="submitting">提 交</van-button>
+      <div style="margin: 14px 16px">
+        <van-button round block type="primary" native-type="submit" class="grad" :loading="submitting">提 交</van-button>
       </div>
     </van-form>
   </div>
@@ -126,21 +126,24 @@ function onSubmit() {
   gap: 8px;
 }
 .chip {
-  padding: 4px 12px;
-  border-radius: 14px;
-  background: #f2f3f5;
-  color: #666;
+  padding: 5px 13px;
+  border-radius: 15px;
+  background: #f2f4f9;
+  color: #5b6373;
   font-size: 13px;
+  cursor: pointer;
 }
 .chip.active {
-  background: #e8f1ff;
-  color: #1f6fff;
-  font-weight: bold;
+  background: #e9f0ff;
+  color: var(--oa-brand);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px rgba(47, 107, 255, 0.35);
 }
 .dt-input {
   border: none;
   font-size: 14px;
   color: #323233;
   width: 100%;
+  font-family: inherit;
 }
 </style>

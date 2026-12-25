@@ -44,6 +44,7 @@ public class OaFeedbackServiceImpl implements IOaFeedbackService
     public int insertFeedback(OaFeedback feedback)
     {
         feedback.setStatus("0");
+        feedback.setCreateTime(DateUtils.getNowDate());
         return feedbackMapper.insertFeedback(feedback);
     }
 
