@@ -1,6 +1,6 @@
 <template>
   <div class="page">
-    <van-nav-bar title="意见反馈" />
+    <van-nav-bar title="意见反馈" left-arrow @click-left="goBack" />
     <van-pull-refresh v-model="refreshing" @refresh="load">
       <div class="card" v-for="item in list" :key="item.feedbackId">
         <div class="card-head">
@@ -30,13 +30,22 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { showImagePreview } from 'vant'
 import request from '@/utils/request'
 import { feedbackCategory, feedbackStatus } from '@/utils/dict'
 import TabBar from '@/components/TabBar.vue'
 
+const router = useRouter()
 const list = ref([])
 const refreshing = ref(false)
+
+function goBack() {
+  // vue-router 维护的应用内历史；无上一页（如直接输入网址进入）时回首页
+  const h = router.options.history
+  if (h && h.state && h.state.back) router.back()
+  else router.replace('/')
+}
 
 function stText(s) { return feedbackStatus[s] ? feedbackStatus[s].text : '—' }
 function stColor(s) { return feedbackStatus[s] ? feedbackStatus[s].color : '#969799' }

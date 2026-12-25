@@ -1,6 +1,6 @@
 <template>
   <div class="page">
-    <van-nav-bar title="我的" />
+    <van-nav-bar title="我的" left-arrow @click-left="goBack" />
 
     <div class="profile-card" v-if="profile">
       <div class="avatar">{{ (profile.nickName || '?').slice(0, 1) }}</div>
@@ -18,7 +18,7 @@
     </van-cell-group>
 
     <div style="margin: 16px">
-      <van-button round block plain type="danger" @click="onLogout">退出登录</van-button>
+      <van-button round block type="danger" icon="swap-left" class="grad-danger" @click="onLogout">退出登录</van-button>
     </div>
     <div class="muted" style="text-align: center; padding-bottom: 24px">{{ companyName }}</div>
 
@@ -55,6 +55,13 @@ function typeName(t) {
 function onLogout() {
   removeToken()
   router.replace('/login')
+}
+
+function goBack() {
+  // vue-router 维护的应用内历史；无上一页（如直接输入网址进入）时回首页
+  const h = router.options.history
+  if (h && h.state && h.state.back) router.back()
+  else router.replace('/')
 }
 
 function onChangePwd() {
@@ -141,5 +148,13 @@ onMounted(() => {
 }
 .mt12 {
   margin-top: 14px;
+}
+.grad-danger {
+  background: linear-gradient(135deg, #f25c5c, #ff8080);
+  border: none;
+  font-weight: 700;
+  letter-spacing: 2px;
+  height: 44px;
+  box-shadow: 0 8px 18px rgba(242, 92, 92, 0.3);
 }
 </style>

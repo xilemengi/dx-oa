@@ -1,6 +1,6 @@
 <template>
   <div class="page">
-    <van-nav-bar title="通知公告" />
+    <van-nav-bar title="通知公告" left-arrow @click-left="goBack" />
     <van-pull-refresh v-model="refreshing" @refresh="onRefresh">
       <van-list v-model:loading="loading" :finished="finished" :immediate-check="false" finished-text="没有更多了" @load="onLoadMore">
         <van-cell-group inset class="mt12">
@@ -26,9 +26,19 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import request from '@/utils/request'
 import { docTypes } from '@/utils/dict'
 import TabBar from '@/components/TabBar.vue'
+
+const router = useRouter()
+
+function goBack() {
+  // vue-router 维护的应用内历史；无上一页（如直接输入网址进入）时回首页
+  const h = router.options.history
+  if (h && h.state && h.state.back) router.back()
+  else router.replace('/')
+}
 
 const list = ref([])
 const loading = ref(false)
