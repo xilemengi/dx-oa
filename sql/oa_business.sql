@@ -205,10 +205,13 @@ insert into sys_post values(2, '项目组长', 'teamlead',  2, '0', 'admin', sys
 insert into sys_post values(3, '交付工程师', 'engineer', 3, '0', 'admin', sysdate(), '', null, '');
 
 -- 演示员工（初始密码均为 admin123，首次登录后请修改）
+update sys_user set nick_name = '管理员' where user_id = 1;
 update sys_user set dept_id = 103, user_name = 'employee1', nick_name = '王小明', email = 'employee1@hr.local',
        phonenumber = '13800000001', sex = '0', remark = '演示外包员工' where user_id = 2;
-insert into sys_user values(3, 104, 'employee2', '李小红', '00', 'employee2@hr.local', '13800000002', '1', '',
-       '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '0', '0', '', sysdate(), 'admin', sysdate(), '', null, '演示外包员工');
+insert into sys_user (user_id, dept_id, user_name, nick_name, user_type, email, phonenumber, sex, avatar, password,
+       status, del_flag, login_ip, login_date, pwd_update_date, create_by, create_time, update_by, update_time, remark)
+values (3, 104, 'employee2', '李小红', '00', 'employee2@hr.local', '13800000002', '1', '',
+       '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '0', '0', '', null, null, 'admin', sysdate(), '', null, '演示外包员工');
 
 insert into sys_user_role values(3, '2');
 

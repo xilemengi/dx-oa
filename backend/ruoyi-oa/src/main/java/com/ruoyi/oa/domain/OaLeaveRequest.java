@@ -78,6 +78,9 @@ public class OaLeaveRequest extends BaseEntity
     /** 查询用：月份 yyyy-MM */
     private String leaveMonth;
 
+    /** 查询用：部门ID */
+    private Long deptId;
+
     public Long getLeaveId()
     {
         return leaveId;
@@ -247,5 +250,15 @@ public class OaLeaveRequest extends BaseEntity
     public void setLeaveMonth(String leaveMonth)
     {
         this.leaveMonth = leaveMonth;
+    }
+
+    public Long getDeptId()
+    {
+        return deptId;
+    }
+
+    public void setDeptId(Long deptId)
+    {
+        this.deptId = deptId;
     }
 }

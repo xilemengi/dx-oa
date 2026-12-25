@@ -103,6 +103,9 @@ public class OaSalaryRecord extends BaseEntity
     /** 查询用：是否只查已发布（员工端） */
     private String publishedOnly;
 
+    /** 查询用：部门ID */
+    private Long deptId;
+
     public Long getSalaryId()
     {
         return salaryId;
@@ -333,5 +336,15 @@ public class OaSalaryRecord extends BaseEntity
     public void setPublishedOnly(String publishedOnly)
     {
         this.publishedOnly = publishedOnly;
+    }
+
+    public Long getDeptId()
+    {
+        return deptId;
+    }
+
+    public void setDeptId(Long deptId)
+    {
+        this.deptId = deptId;
     }
 }

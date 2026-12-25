@@ -1,0 +1,68 @@
+# Docker 环境配置（compose 注入环境变量；本地原生部署也可复用）
+spring:
+    datasource:
+        type: com.alibaba.druid.pool.DruidDataSource
+        driverClassName: com.mysql.cj.jdbc.Driver
+        druid:
+            # 主库数据源
+            master:
+                url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:ry-vue}?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true
+                username: ${MYSQL_USERNAME:root}
+                password: ${MYSQL_PASSWORD:password}
+            # 从库数据源
+            slave:
+                enabled: false
+                url:
+                username:
+                password:
+            initialSize: 5
+            minIdle: 10
+            maxActive: 20
+            maxWait: 60000
+            connectTimeout: 30000
+            socketTimeout: 60000
+            timeBetweenEvictionRunsMillis: 60000
+            minEvictableIdleTimeMillis: 300000
+            validationQuery: SELECT 1 FROM DUAL
+            testWhileIdle: true
+            testOnBorrow: false
+            testOnReturn: false
+            webStatFilter:
+                enabled: true
+            statViewServlet:
+                enabled: true
+                allow:
+                url-pattern: /druid/*
+                login-username: ruoyi
+                login-password: 123456
+            filter:
+                stat:
+                    enabled: true
+                    log-slow-sql: true
+                    slow-sql-millis: 1000
+                    merge-sql: true
+                wall:
+                    config:
+                        multi-statement-allow: true
+    # redis（容器内指向 redis 服务）
+    data:
+        redis:
+            host: ${REDIS_HOST:localhost}
+            port: ${REDIS_PORT:6379}
+            database: 0
+            password: ${REDIS_PASSWORD:}
+            timeout: 10s
+            lettuce:
+                pool:
+                    min-idle: 0
+                    max-idle: 8
+                    max-active: 8
+                    max-wait: -1ms
+
+# 上传文件路径（容器内挂载 oa-upload 卷）
+ruoyi:
+    profile: /home/ruoyi/uploadPath
+
+# 员工手机端登录态有效期延长（分钟）
+token:
+    expireTime: 720

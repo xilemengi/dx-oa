@@ -3,6 +3,7 @@ package com.ruoyi.oa.service.impl;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -116,19 +117,23 @@ public class OaLeaveServiceImpl implements IOaLeaveService
     }
 
     /**
-     * 按每8小时=1天计算请假时长，最小0.5天，四舍五入到0.5步进
+     * 请假时长：同日按每8小时=1天折算（最小0.5天，四舍五入到0.5步进）；跨天按自然日计算
      */
     private Double computeDuration(Date start, Date end)
     {
         LocalDateTime s = start.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
         LocalDateTime e = end.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
-        long minutes = Duration.between(s, e).toMinutes();
-        if (minutes <= 0)
+        if (!e.isAfter(s))
         {
             throw new ServiceException("结束时间必须晚于开始时间");
         }
-        double days = minutes / 480.0;
-        days = Math.round(days * 2) / 2.0;
-        return Math.max(0.5, days);
+        long days = ChronoUnit.DAYS.between(s.toLocalDate(), e.toLocalDate());
+        if (days == 0)
+        {
+            double d = Duration.between(s, e).toMinutes() / 480.0;
+            d = Math.round(d * 2) / 2.0;
+            return Math.max(0.5, d);
+        }
+        return (double) days + 1;
     }
 }
