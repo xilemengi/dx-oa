@@ -80,6 +80,7 @@ import { showToast } from 'vant'
 import request from '@/utils/request'
 import { getUser } from '@/utils/auth'
 import { attendanceStatus } from '@/utils/dict'
+import { getLocation } from '@/utils/location'
 import TabBar from '@/components/TabBar.vue'
 
 const user = ref(getUser())
@@ -135,21 +136,6 @@ function onPunch() {
     showToast('打卡成功')
   }).catch(() => {}).finally(() => {
     punching.value = false
-  })
-}
-
-// HTTPS 环境下尝试获取定位，失败不阻塞打卡
-function getLocation() {
-  return new Promise(resolve => {
-    if (!navigator.geolocation) {
-      resolve('')
-      return
-    }
-    navigator.geolocation.getCurrentPosition(
-      pos => resolve(pos.coords.latitude.toFixed(6) + ',' + pos.coords.longitude.toFixed(6)),
-      () => resolve(''),
-      { timeout: 3000 }
-    )
   })
 }
 

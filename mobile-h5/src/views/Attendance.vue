@@ -67,6 +67,7 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { showToast } from 'vant'
 import request from '@/utils/request'
 import { attendanceStatus, formatMonth, formatDay } from '@/utils/dict'
+import { getLocation } from '@/utils/location'
 import TabBar from '@/components/TabBar.vue'
 
 const now = ref(new Date())
@@ -148,20 +149,6 @@ function onPunch() {
     loadMonth()
   }).catch(() => {}).finally(() => {
     punching.value = false
-  })
-}
-
-function getLocation() {
-  return new Promise(resolve => {
-    if (!navigator.geolocation) {
-      resolve('')
-      return
-    }
-    navigator.geolocation.getCurrentPosition(
-      pos => resolve(pos.coords.latitude.toFixed(6) + ',' + pos.coords.longitude.toFixed(6)),
-      () => resolve(''),
-      { timeout: 3000 }
-    )
   })
 }
 

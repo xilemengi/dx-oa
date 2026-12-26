@@ -113,6 +113,9 @@ docker compose logs -f oa-server   # 观察后端启动完成
 ## 八、常见问题
 
 - **登录验证码**：为方便手机端使用，初始化脚本已关闭验证码（`sys.account.captchaEnabled=false`）。如需开启：管理端 → 参数设置中改回 `true` 即可，H5 登录页自动显示验证码。
-- **员工打卡定位为空**：HTTP 访问时浏览器禁止定位，属正常现象；部署 HTTPS 后自动生效。
+- **打卡定位说明（三层自动降级，全部支持 HTTP）**：
+  1. **高德 JS 定位（推荐）**：编辑 `mobile-h5/src/utils/location.js`，把免费申请的高德 Key 填入 `AMAP_KEY`（申请步骤见该文件头部注释，约5分钟），HTTP 下可用 WiFi/IP 混合定位，精度可达街道级，地址显示为“xx省xx市xx区xx路”；
+  2. **浏览器原生定位**：未填 Key 时使用，仅 HTTPS 或 localhost 环境生效，记录经纬度；
+  3. **IP 归属地兜底**：前两者都拿不到时后端自动按 IP 解析，公网部署显示省市，内网显示“内网IP”。
 - **忘记 admin 密码**：`docker exec -it oa-mysql mysql -uroot -p ry-vue`，把 `sys_user.password` 重置为 demo 用户同款 bcrypt 串，或重新初始化数据卷。
 - **升级官方框架**：`backend/`、`admin-web/` 均为官方仓库快照，自研代码隔离在 `ruoyi-oa` 模块、`admin-web/src/views/oa|api/oa`、`sql/oa_business.sql`，合并官方新版本冲突面小。
