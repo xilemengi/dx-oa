@@ -1,5 +1,7 @@
 # 从源码构建后端（含 ruoyi-oa 业务模块），运行阶段仅使用 JRE
 FROM maven:3.9-eclipse-temurin-17 AS build
+# 国内服务器构建加速：阿里云 Maven 镜像
+COPY docker/maven-settings.xml /root/.m2/settings.xml
 WORKDIR /build
 # 先拷贝 pom 以利用 Docker 层缓存
 COPY backend/pom.xml ./
