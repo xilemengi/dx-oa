@@ -1,9 +1,13 @@
 // ============================================================
-// 打卡定位（三层降级链，全部 HTTP 可用）
-// 1) 高德 JS 定位（推荐）：本文件填入 AMAP_KEY 后启用，
-//    HTTP 下可用 WiFi/IP 混合定位，精度可达街道级，免费
+// 打卡定位（三层降级链，HTTP 可用）
+// 定位加载基于高德官方现成库 @amap/amap-jsapi-loader
+// 参考：https://github.com/iGaoWei/Amap-location 的定位思路
+//
+// 1) 高德定位（推荐）：填入 AMAP_KEY 后启用，HTTP 下可用，
+//    useNative=false 走高德自身 IP/WiFi 定位（不依赖浏览器接口），
+//    经逆地理编码输出街道级地址，免费额度每日 30 万次
 // 2) 浏览器原生定位：仅 HTTPS 或 localhost 可用
-// 3) 前两者都失败 → 前端传空，后端自动用 IP 归属地兜底
+// 3) 前两者失败 → 前端传空，后端自动按 IP 归属地兜底
 // ------------------------------------------------------------
 // 高德 Key 申请（免费，约5分钟）：
 //   1. 打开 https://lbs.amap.com 注册/登录（支付宝可登）
@@ -13,22 +17,23 @@
 //      生成一个“安全密钥 jscode”，填到 AMAP_SECURITY_CODE
 //   5. 重新构建 H5（npm run build）即可
 // ============================================================
+import AMapLoader from '@amap/amap-jsapi-loader'
+
 const AMAP_KEY = ''
 const AMAP_SECURITY_CODE = ''
+const AMAP_PLUGINS = ['AMap.Geolocation', 'AMap.Geocoder']
 
 let amapLoading = null
 
-/** 动态加载高德 JS SDK（只加载一次） */
+/** 高德官方 loader 加载 SDK（只加载一次） */
 function loadAmap() {
   if (window.AMap) return Promise.resolve()
   if (amapLoading) return amapLoading
   window._AMapSecurityConfig = { securityJsCode: AMAP_SECURITY_CODE }
-  amapLoading = new Promise((resolve, reject) => {
-    const s = document.createElement('script')
-    s.src = 'https://webapi.amap.com/maps?v=2.0&key=' + AMAP_KEY + '&plugin=AMap.Geolocation,AMap.Geocoder'
-    s.onload = () => resolve()
-    s.onerror = () => reject(new Error('amap load failed'))
-    document.head.appendChild(s)
+  amapLoading = AMapLoader.load({
+    key: AMAP_KEY,
+    version: '2.0',
+    plugins: AMAP_PLUGINS
   })
   return amapLoading
 }
@@ -37,8 +42,10 @@ function loadAmap() {
 function amapLocate() {
   return new Promise(resolve => {
     try {
+      // useNative=false：不走浏览器 Geolocation（HTTP 下被禁用），
+      // 使用高德自身 IP/WiFi 定位能力 —— 参考 Amap-location 项目实践
       const geo = new window.AMap.Geolocation({
-        useNative: false,        // 不依赖浏览器定位（HTTP 关键）
+        useNative: false,
         enableHighAccuracy: true,
         timeout: 6000
       })
@@ -57,7 +64,7 @@ function amapLocate() {
           }
         })
       })
-      // 高德 SDK 内部超时不回调的保险
+      // SDK 内部超时不回调的保险
       setTimeout(() => resolve(''), 8000)
     } catch (e) {
       resolve('')

@@ -18,7 +18,11 @@ import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.exception.ServiceException;
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONObject;
+import com.ruoyi.common.constant.Constants;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.http.HttpUtils;
 import com.ruoyi.common.utils.ip.AddressUtils;
 import com.ruoyi.common.utils.ip.IpUtils;
 import com.ruoyi.oa.domain.OaAttendanceRecord;
@@ -106,7 +110,8 @@ public class MobileController extends BaseController
 
     /**
      * 打卡
-     * 位置优先取浏览器定位（HTTPS 环境下可用）；为空时用 IP 归属地兜底
+     * 位置优先取前端定位（高德JS或浏览器定位）；为空时按 IP 归属地兜底：
+     * 公网IP → 直接解析省市；内网IP → 解析服务器公网出口归属地（即公司所在省市）
      */
     @Log(title = "员工打卡", businessType = BusinessType.INSERT)
     @PostMapping("/punch")
@@ -118,23 +123,64 @@ public class MobileController extends BaseController
         {
             try
             {
-                location = AddressUtils.getRealAddressByIP(ip);
+                if (IpUtils.internalIp(ip))
+                {
+                    location = queryServerLocation();
+                    if (StringUtils.isNotEmpty(location) && !"XX XX".equals(location))
+                    {
+                        location = location + "（公司网络 · IP：" + ip + "）";
+                    }
+                    else
+                    {
+                        location = "内网IP（IP：" + ip + "）";
+                    }
+                }
+                else
+                {
+                    location = AddressUtils.getRealAddressByIP(ip);
+                    if (StringUtils.isEmpty(location) || "XX XX".equals(location))
+                    {
+                        location = "";
+                    }
+                    else
+                    {
+                        location = location + "（IP：" + ip + "）";
+                    }
+                }
             }
             catch (Exception e)
             {
                 logger.warn("打卡IP归属地解析失败: {}", e.getMessage());
             }
-            if (StringUtils.isEmpty(location) || "XX XX".equals(location))
-            {
-                location = "";
-            }
-            else
-            {
-                location = location + "（IP：" + ip + "）";
-            }
         }
         OaAttendanceRecord record = attendanceService.punch(getUserId(), location, ip);
         return success(record);
+    }
+
+    /**
+     * 查询服务器公网出口 IP 的归属地（不传 ip 参数时 pconline 默认查调用方）
+     */
+    private String queryServerLocation()
+    {
+        try
+        {
+            String rspStr = HttpUtils.sendGet("https://whois.pconline.com.cn/ipJson.jsp", "json=true", Constants.GBK);
+            if (StringUtils.isNotEmpty(rspStr))
+            {
+                JSONObject obj = JSON.parseObject(rspStr);
+                String region = obj.getString("pro");
+                String city = obj.getString("city");
+                if (StringUtils.isNotEmpty(region))
+                {
+                    return String.format("%s %s", region, city);
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            logger.warn("服务器出口归属地解析失败: {}", e.getMessage());
+        }
+        return "";
     }
 
     /**

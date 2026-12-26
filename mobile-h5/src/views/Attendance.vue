@@ -6,7 +6,7 @@
       <div class="now-date">{{ nowDate }} · {{ weekday }}</div>
 
       <button class="punch-circle" :disabled="punching" @click="onPunch">
-        <span class="pc-main">{{ punching ? '打卡中' : (todayRecord && !todayRecord.clockOut ? '打下班卡' : '打上班卡') }}</span>
+        <span class="pc-main">{{ punching ? '打卡中' : (!todayRecord || !todayRecord.clockIn ? '打上班卡' : (todayRecord.clockOut ? '已打卡' : '打下班卡')) }}</span>
         <span class="pc-sub">{{ !todayRecord || !todayRecord.clockIn ? '今日未打卡' : (todayRecord.clockOut ? '今日已完成' : '已打上班卡') }}</span>
       </button>
 
