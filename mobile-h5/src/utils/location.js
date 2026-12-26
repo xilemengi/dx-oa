@@ -19,8 +19,8 @@
 // ============================================================
 import AMapLoader from '@amap/amap-jsapi-loader'
 
-const AMAP_KEY = ''
-const AMAP_SECURITY_CODE = ''
+const AMAP_KEY = 'caf0a6f49f9142126af53752ec693e8f'
+const AMAP_SECURITY_CODE = '9f41dce948c600507fdc12a2e9fad899'
 const AMAP_PLUGINS = ['AMap.Geolocation', 'AMap.Geocoder']
 
 let amapLoading = null
