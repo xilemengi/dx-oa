@@ -19,6 +19,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.ip.AddressUtils;
 import com.ruoyi.common.utils.ip.IpUtils;
 import com.ruoyi.oa.domain.OaAttendanceRecord;
 import com.ruoyi.oa.domain.OaDocument;
@@ -105,13 +106,34 @@ public class MobileController extends BaseController
 
     /**
      * 打卡
+     * 位置优先取浏览器定位（HTTPS 环境下可用）；为空时用 IP 归属地兜底
      */
     @Log(title = "员工打卡", businessType = BusinessType.INSERT)
     @PostMapping("/punch")
     public AjaxResult punch(@RequestBody(required = false) Map<String, String> body)
     {
         String location = body == null ? "" : StringUtils.substring(body.getOrDefault("location", ""), 0, 200);
-        OaAttendanceRecord record = attendanceService.punch(getUserId(), location, IpUtils.getIpAddr());
+        String ip = IpUtils.getIpAddr();
+        if (StringUtils.isEmpty(location))
+        {
+            try
+            {
+                location = AddressUtils.getRealAddressByIP(ip);
+            }
+            catch (Exception e)
+            {
+                logger.warn("打卡IP归属地解析失败: {}", e.getMessage());
+            }
+            if (StringUtils.isEmpty(location) || "XX XX".equals(location))
+            {
+                location = "";
+            }
+            else
+            {
+                location = location + "（IP：" + ip + "）";
+            }
+        }
+        OaAttendanceRecord record = attendanceService.punch(getUserId(), location, ip);
         return success(record);
     }
 

@@ -8,8 +8,8 @@ ruoyi:
   copyrightYear: 2026
   # 文件路径 示例（ Windows配置D:/ruoyi/uploadPath，Linux配置 /home/ruoyi/uploadPath）
   profile: D:/ruoyi/uploadPath
-  # 获取ip地址开关
-  addressEnabled: false
+  # 获取ip地址开关（打卡位置IP归属地兜底）
+  addressEnabled: true
   # 验证码类型 math 数字计算 char 字符验证
   captchaType: math
 

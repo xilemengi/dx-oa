@@ -15,6 +15,10 @@
         <span class="chip">下班 {{ todayRecord.clockOut ? todayRecord.clockOut.slice(11, 16) : '--:--' }}</span>
         <van-tag :color="st.color" round>{{ st.text }}</van-tag>
       </div>
+      <div class="loc-line" v-if="todayRecord && (todayRecord.clockInLocation || todayRecord.clockOutLocation)">
+        <van-icon name="location-o" />
+        <span>{{ todayRecord.clockOutLocation || todayRecord.clockInLocation }}</span>
+      </div>
       <div class="rule-line" v-if="rule">
         班次 {{ (rule.workStart || '').slice(0, 5) }} - {{ (rule.workEnd || '').slice(0, 5) }}
         （超过上班时间 {{ rule.lateGraceMinutes }} 分钟记为迟到）
@@ -245,8 +249,18 @@ onUnmounted(() => clearInterval(timer))
   padding: 4px 10px;
   font-size: 13px;
 }
+.loc-line {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 12px;
+  position: relative;
+}
 .rule-line {
-  margin-top: 12px;
+  margin-top: 8px;
   color: rgba(255, 255, 255, 0.85);
   font-size: 12px;
   position: relative;

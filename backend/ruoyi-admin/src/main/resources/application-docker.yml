@@ -62,6 +62,8 @@ spring:
 # 上传文件路径（容器内挂载 oa-upload 卷）
 ruoyi:
     profile: /home/ruoyi/uploadPath
+    # IP归属地（打卡位置兜底）
+    addressEnabled: true
 
 # 员工手机端登录态有效期延长（分钟）
 token:
