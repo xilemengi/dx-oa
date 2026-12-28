@@ -1,3 +1,5 @@
+/* 强制初始化连接使用 utf8mb4（docker-entrypoint 在 LANG=POSIX 下默认 latin1，否则中文全部双重编码乱码） */
+SET NAMES utf8mb4;
 -- =============================================================
 -- OA人事业务模块 初始化脚本
 -- 依赖：先执行官方 sql/ry_2026xxxx.sql 与 sql/quartz.sql

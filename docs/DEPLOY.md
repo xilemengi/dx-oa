@@ -107,9 +107,13 @@ docker compose up -d --build     # 只重建有变化的镜像，通常 3~8 分�
 
 ```bash
 # 把变更 SQL 放进服务器项目目录后：
-docker exec -i oa-mysql mysql -uroot -p"你的root密码" ry-vue < sql/xxx_upgrade.sql
+# --default-character-set=utf8mb4 必须带：容器内 LANG=POSIX 时客户端默认 latin1，
+# 中文 SQL 会以双重编码写库（首页/菜单全乱码的事故根因之一）
+docker exec -i oa-mysql mysql --default-character-set=utf8mb4 -uroot -p"你的root密码" ry-vue < sql/xxx_upgrade.sql
 docker compose restart oa-server
 ```
+
+> 编码防线（三道）：① 三个 init SQL 头部已加 `SET NAMES utf8mb4`；② compose 给 mysql 挂了 `docker/mysql/charset.cnf`（client 默认 utf8mb4）；③ 手动执行任何 SQL 均需带 `--default-character-set=utf8mb4`。
 
 ## 六、日常运维命令
 

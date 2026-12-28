@@ -12,9 +12,13 @@ services:
     restart: unless-stopped
     environment:
       TZ: Asia/Shanghai
+      # 容器内默认 LANG=POSIX 会让 mysql 客户端按 latin1 读取 UTF-8 的 init SQL（中文乱码根因）
+      LANG: C.UTF-8
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-Oa@2026!}
       MYSQL_DATABASE: ry-vue
     volumes:
+      # 客户端字符集兜底（含初始化与手动 exec 导 SQL 场景）
+      - ./docker/mysql/charset.cnf:/etc/mysql/conf.d/charset.cnf:ro
       # 首次启动自动执行初始化脚本（官方表 + OA 业务表）
       - ./backend/sql/ry_20261117.sql:/docker-entrypoint-initdb.d/01-ry.sql:ro
       - ./backend/sql/quartz.sql:/docker-entrypoint-initdb.d/02-quartz.sql:ro

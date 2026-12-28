@@ -1,0 +1,9 @@
+# 强制 mysql 客户端（含 docker-entrypoint 初始化与 docker exec 手动执行）使用 utf8mb4。
+# 背景：容器内 LANG=POSIX，客户端默认 latin1；UTF-8 的 init SQL 若无 SET NAMES 会被
+# 按 latin1 解读存成双重编码乱码（2026-12-28 事故根因）。此文件与 init SQL 头部的
+# SET NAMES utf8mb4 双保险，另手动导 SQL 建议仍显式加 --default-character-set=utf8mb4。
+[client]
+default-character-set = utf8mb4
+
+[mysql]
+default-character-set = utf8mb4

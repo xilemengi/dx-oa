@@ -103,7 +103,8 @@ onMounted(() => {
     notices.value = res.rows;
   }).catch(() => {});
   getConfigKey("oa.company.name").then(res => {
-    companyName.value = res.data || "";
+    // configKey 接口的值在 msg 字段（AjaxResult.success(String) 重载），data 为空
+    companyName.value = res.msg || res.data || "";
   }).catch(() => {});
 });
 </script>
