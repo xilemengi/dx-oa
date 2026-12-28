@@ -8,6 +8,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.github.pagehelper.Page;
 import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.exception.ServiceException;
@@ -71,6 +72,16 @@ public class OaEmployeeServiceImpl implements IOaEmployeeService
                 vo.setPositionName(p.getPositionName());
             }
             vos.add(vo);
+        }
+        // startPage() 只分页了上面的 selectUserList 查询；本方法返回的是手工组装的列表，
+        // 若不把第一条查询的真实总数转移过来，分页器会把 total 当成"当页行数"
+        // （表现为首页 pageSize=1 时统计"在职员工"恒等于 1）
+        if (users instanceof Page<?> page)
+        {
+            Page<OaEmployeeVo> pageVos = new Page<>(page.getPageNum(), page.getPageSize());
+            pageVos.setTotal(page.getTotal());
+            pageVos.addAll(vos);
+            return pageVos;
         }
         return vos;
     }

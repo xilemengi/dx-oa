@@ -11,6 +11,27 @@
 
 ---
 
+## ⚠️ 部署现状（临时环境，须尽快迁移）
+
+**当前线上跑在客户的服务器上（临时借用），随时可能被收回，需尽快申请自有服务器迁移。**
+
+| 项 | 现状 |
+| --- | --- |
+| 当前入口 | `http://219.145.133.19:8090/`（管理端 `/`，员工端 `/h5/`） |
+| 环境性质 | **客户的服务器（219.145.133.19，CentOS 7，Docker 部署于 `/opt/dx-oa`）——仅临时使用，不是本公司资产** |
+| 为何是 8090 | 该云平台对未备案 IP 静默拦截 80/443（实测高位端口均可达），只能用 8090 这类非标端口 |
+| 数据归属 | MySQL/Redis/上传文件在 docker named volumes，`/opt/dx-oa/.env` 存随机生成的库密码 |
+
+**待办（按优先级）：**
+
+1. **申请自有云服务器**（尽快）：建议 Linux + 2核4G + 40G 盘起，装 Docker 即可复用本项目 compose 一键部署；
+2. **同步申请域名**（个人域名即可，无需公司主体）：不想让员工记 IP:端口 就需要域名；注意国内服务器绑域名走 80/443 需 ICP 备案（约 1-3 周），不备案则继续用 `IP:端口` 或境外/免备案节点；
+3. **迁移步骤**（新服务器就绪后）：旧机 `mysqldump` 导出（带 `--default-character-set=utf8mb4`）→ 新机 clone 本仓库 + `cp .env.example .env` 改密 → `docker compose up -d --build` → 手动导入业务数据（切勿只靠 init SQL，含生产数据须手工导）→ 改 DNS/发新地址给员工；
+4. **迁移后**：更新高德 Key 的域名白名单（lbs.amap.com）、通知员工新入口、下线客户服务器上的部署与数据；
+5. **上线前必做**：管理端修改 admin 初始密码、把 `oa.company.name` 改成真实公司名、在"员工管理"创建真实员工账号（当前库里只有 employee1/employee2 演示号）。
+
+---
+
 ## 一、开源调研结论（为什么这么做）
 
 | 调研对象 | 结论 |
@@ -93,7 +114,7 @@ cp .env.example .env        # 按需修改 MySQL/Redis 密码与对外端口
 docker compose up -d --build
 docker compose logs -f oa-server   # 观察后端启动完成
 ```
-- 端口 80 对外提供管理端与 `/h5/` 员工端，数据落在 named volumes（`oa-mysql-data` 等），升级仅需 `git pull && docker compose up -d --build`，数据不丢。
+- 端口 80 对外提供管理端与 `/h5/` 员工端（若云平台拦截 80/443，改 `.env` 里 `HTTP_PORT=8090` 等非标端口后 `docker compose up -d oa-web` 即可），数据落在 named volumes（`oa-mysql-data` 等），升级仅需 `git pull && docker compose up -d --build`，数据不丢。
 - **HTTPS**：`docker/nginx/nginx.conf` 内已预留 443 配置模板，把证书放到 `docker/nginx/certs/`、放开 compose 注释即可。员工端“定位打卡”依赖 HTTPS（浏览器安全策略），HTTP 内网使用时自动跳过定位、不影响打卡。
 - 数据库备份：`docker exec oa-mysql sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" ry-vue' > backup.sql`
 
